@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+
+{% block title %}Signals - SpikeTrade Mobile{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="control-panel">
+        <button id="connect-btn" class="btn btn-primary" onclick="connectToAPI()">Connect</button>
+        <button id="start-btn" class="btn btn-success" onclick="startMonitoring()" disabled>Start</button>
+        <button id="stop-btn" class="btn btn-danger" onclick="stopMonitoring()" disabled>Stop</button>
+    </div>
+
+    <div class="signal-stats">
+        <div class="stat-card">
+            <div class="stat-value" id="signal-count">0</div>
+            <div class="stat-label">Buy Signals</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="position-count">0</div>
+            <div class="stat-label">Active Positions</div>
+        </div>
+    </div>
+
+    <div class="signals-container">
+        <h2>Recent Buy Signals</h2>
+        <div id="signals-list" class="signals-list">
+            <div class="empty-state">
+                <p>No signals yet. Connect and start monitoring to see buy signals.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+let isConnected = false;
+let isMonitoring = false;
+
+window.addSignal = function(signal) {
+    const list = document.getElementById('signals-list');
+    const empty = list.querySelector('.empty-state');
+    if (empty) empty.remove();
+
+    const card = document.createElement('div');
+    card.className = 'signal-card';
+    
+    const time = new Date(signal.timestamp).toLocaleTimeString();
+    const strength = Math.round((signal.signal_strength || 0.5) * 100);
+    const ind = signal.indicators || {};
+    
+    const priceRocClass = (ind.price_roc || 0) > 0 ? 'positive' : 'negative';
+    const volumeRocClass = (ind.volume_roc || 0) > 0 ? 'positive' : 'negative';
+    
+    card.innerHTML = `
+        <div class="signal-header">
+            <span class="signal-ticker">${signal.ticker}</span>
+            <span class="signal-time">${time}</span>
+        </div>
+        <div class="signal-body">
+            <div class="signal-price">$${signal.price.toFixed(2)}</div>
+            <div class="signal-strength">
+                <div class="strength-bar">
+                    <div class="strength-fill" style="width: ${strength}%"></div>
+                </div>
+                <span class="strength-label">${strength}%</span>
+            </div>
+        </div>
+        <div class="signal-indicators">
+            <div class="indicator-row">
+                <span class="indicator-label">Price Change:</span>
+                <span class="indicator-value ${(ind.price_change || 0) > 0 ? 'positive' : 'negative'}">
+                    ${(ind.price_change || 0).toFixed(2)}%
+                </span>
+            </div>
+            <div class="indicator-row">
+                <span class="indicator-label">Price ROC:</span>
+                <span class="indicator-value ${priceRocClass}">
+                    ${(ind.price_roc || 0).toFixed(3)}%
+                </span>
+            </div>
+            <div class="indicator-row">
+                <span class="indicator-label">Volume ROC:</span>
+                <span class="indicator-value ${volumeRocClass}">
+                    ${(ind.volume_roc || 0).toFixed(2)}%
+                </span>
+            </div>
+            <div class="indicator-row">
+                <span class="indicator-label">RSI:</span>
+                <span class="indicator-value">${(ind.rsi || 50).toFixed(1)}</span>
+            </div>
+            <div class="indicator-row">
+                <span class="indicator-label">Volume:</span>
+                <span class="indicator-value">${(ind.volume || 0).toLocaleString()}</span>
+            </div>
+        </div>
+    `;
+    
+    list.insertBefore(card, list.firstChild);
+    
+    while (list.children.length > 20) {
+        list.removeChild(list.lastChild);
+    }
+    
+    updateSignalCount();
+};
+
+async function connectToAPI() {
+    try {
+        const btn = document.getElementById('connect-btn');
+        btn.disabled = true;
+        btn.textContent = 'Connecting...';
+        
+        const response = await fetch('/api/connect', { method: 'POST' });
+        const data = await response.json();
+        
+        if (data.status === 'success') {
+            isConnected = true;
+            btn.textContent = 'Connected';
+            btn.className = 'btn btn-secondary';
+            document.getElementById('start-btn').disabled = false;
+            showNotification('Connected successfully', 'success');
+        } else {
+            btn.disabled = false;
+            btn.textContent = 'Connect';
+            showNotification('Connection failed: ' + data.connection_status, 'error');
+        }
+    } catch (error) {
+        document.getElementById('connect-btn').disabled = false;
+        document.getElementById('connect-btn').textContent = 'Connect';
+        showNotification('Connection error: ' + error.message, 'error');
+    }
+}
+
+async function startMonitoring() {
+    try {
+        const response = await fetch('/api/start', { method: 'POST' });
+        const data = await response.json();
+        
+        if (data.status === 'success') {
+            isMonitoring = true;
+            document.getElementById('start-btn').disabled = true;
+            document.getElementById('stop-btn').disabled = false;
+            showNotification('Monitoring started', 'success');
+        }
+    } catch (error) {
+        showNotification('Error starting monitoring', 'error');
+    }
+}
+
+async function stopMonitoring() {
+    try {
+        const response = await fetch('/api/stop', { method: 'POST' });
+        const data = await response.json();
+        
+        if (data.status === 'success') {
+            isMonitoring = false;
+            document.getElementById('start-btn').disabled = false;
+            document.getElementById('stop-btn').disabled = true;
+            showNotification('Monitoring stopped', 'info');
+        }
+    } catch (error) {
+        showNotification('Error stopping monitoring', 'error');
+    }
+}
+
+async function loadSignals() {
+    try {
+        const response = await fetch('/api/signals');
+        const signals = await response.json();
+        
+        const list = document.getElementById('signals-list');
+        list.innerHTML = '';
+        
+        if (signals.length === 0) {
+            list.innerHTML = '<div class="empty-state"><p>No signals yet.</p></div>';
+        } else {
+            signals.forEach(signal => window.addSignal(signal));
+        }
+    } catch (error) {
+        console.error('Error loading signals:', error);
+    }
+}
+
+async function updateSignalCount() {
+    try {
+        const response = await fetch('/api/status');
+        const data = await response.json();
+        document.getElementById('signal-count').textContent = data.signal_count;
+        document.getElementById('position-count').textContent = data.active_positions;
+    } catch (error) {
+        console.error('Error updating counts:', error);
+    }
+}
+
+function showNotification(message, type = 'info') {
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.textContent = message;
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        notification.classList.add('show');
+    }, 10);
+    
+    setTimeout(() => {
+        notification.classList.remove('show');
+        setTimeout(() => notification.remove(), 300);
+    }, 3000);
+}
+
+loadSignals();
+setInterval(updateSignalCount, 5000);
+</script>
+{% endblock %}

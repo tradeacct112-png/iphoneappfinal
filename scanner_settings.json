@@ -1,0 +1,11 @@
+{
+  "refresh_token": "CLmoOxMoRuZ1tNkvLQ8ECqFGKZbquziP0",
+  "min_price": 1.5,
+  "max_price": 10.0,
+  "min_volume": 750000,
+  "min_gain_pct": 12.0,
+  "scan_interval": 30,
+  "top_n_stocks": 50,
+  "extended_hours": true,
+  "notifications": true
+}

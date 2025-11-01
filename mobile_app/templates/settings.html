@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}Settings - SpikeTrade Mobile{% endblock %}
+
+{% block content %}
+<div class="settings-page">
+    <h2>Basic Settings</h2>
+    
+    <div class="settings-section">
+        <h3>Strategy Aggressiveness</h3>
+        <div class="form-group">
+            <label for="aggressiveness">
+                Aggressiveness Level: <span id="agg-value">5</span>
+            </label>
+            <div class="slider-labels">
+                <span>Conservative</span>
+                <span>Aggressive</span>
+            </div>
+            <input type="range" id="aggressiveness" class="slider" min="1" max="10" value="5">
+            <div class="agg-description" id="agg-description">
+                Balanced strategy with moderate risk
+            </div>
+        </div>
+    </div>
+
+    <div class="settings-section">
+        <h3>Active Tickers</h3>
+        <div class="form-group">
+            <label for="tickers">Tickers (comma-separated)</label>
+            <input type="text" id="tickers" class="form-input" placeholder="SPY, QQQ, AAPL">
+        </div>
+    </div>
+
+    <div class="settings-section">
+        <h3>Signal Thresholds</h3>
+        <div class="form-group">
+            <label for="combo_signal_threshold">Combo Signal Threshold</label>
+            <input type="number" id="combo_signal_threshold" class="form-input" value="0.7" step="0.05" min="0" max="1">
+        </div>
+        <div class="form-group">
+            <label for="high_prob_threshold">High Probability Threshold</label>
+            <input type="number" id="high_prob_threshold" class="form-input" value="0.5" step="0.05" min="0" max="1">
+        </div>
+    </div>
+
+    <div class="button-group">
+        <button class="btn btn-primary btn-block" onclick="saveSettings()">Save Settings</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const aggDescriptions = {
+    1: "Very conservative - highest signal quality, tightest stops",
+    2: "Conservative - high signal quality, tight stops",
+    3: "Moderately conservative - good signal quality",
+    4: "Slightly conservative - balanced approach",
+    5: "Balanced - moderate risk and reward",
+    6: "Slightly aggressive - more signals, wider stops",
+    7: "Moderately aggressive - increased signal frequency",
+    8: "Aggressive - high signal frequency, wider stops",
+    9: "Very aggressive - maximum signals, loosest stops",
+    10: "Extremely aggressive - all possible signals"
+};
+
+document.getElementById('aggressiveness').addEventListener('input', function() {
+    const value = this.value;
+    document.getElementById('agg-value').textContent = value;
+    document.getElementById('agg-description').textContent = aggDescriptions[value];
+});
+
+async function loadSettings() {
+    try {
+        const response = await fetch('/api/settings');
+        const settings = await response.json();
+        
+        document.getElementById('aggressiveness').value = settings.aggressiveness || 5;
+        document.getElementById('agg-value').textContent = settings.aggressiveness || 5;
+        document.getElementById('agg-description').textContent = aggDescriptions[settings.aggressiveness || 5];
+        document.getElementById('tickers').value = (settings.active_tickers || []).join(', ');
+        document.getElementById('combo_signal_threshold').value = settings.combo_signal_threshold || 0.7;
+        document.getElementById('high_prob_threshold').value = settings.high_prob_threshold || 0.5;
+    } catch (error) {
+        console.error('Error loading settings:', error);
+    }
+}
+
+async function saveSettings() {
+    try {
+        const tickers = document.getElementById('tickers').value
+            .split(',')
+            .map(t => t.trim())
+            .filter(t => t.length > 0);
+
+        const settings = {
+            aggressiveness: parseInt(document.getElementById('aggressiveness').value),
+            active_tickers: tickers,
+            combo_signal_threshold: parseFloat(document.getElementById('combo_signal_threshold').value),
+            high_prob_threshold: parseFloat(document.getElementById('high_prob_threshold').value)
+        };
+
+        const response = await fetch('/api/settings', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(settings)
+        });
+
+        const data = await response.json();
+        
+        if (data.status === 'success') {
+            showNotification('Settings saved successfully', 'success');
+        } else {
+            showNotification('Error saving settings', 'error');
+        }
+    } catch (error) {
+        showNotification('Error: ' + error.message, 'error');
+    }
+}
+
+function showNotification(message, type = 'info') {
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.textContent = message;
+    document.body.appendChild(notification);
+    
+    setTimeout(() => notification.classList.add('show'), 10);
+    setTimeout(() => {
+        notification.classList.remove('show');
+        setTimeout(() => notification.remove(), 300);
+    }, 3000);
+}
+
+loadSettings();
+</script>
+{% endblock %}

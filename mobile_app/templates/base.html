@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>{% block title %}SpikeTrade Mobile{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/mobile.css') }}">
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <div class="app-container">
+        <header class="mobile-header">
+            <h1>SpikeTrade</h1>
+            <div class="status-indicator" id="status-indicator">
+                <span class="status-dot"></span>
+                <span class="status-text">Offline</span>
+            </div>
+        </header>
+
+        <main class="main-content">
+            {% block content %}{% endblock %}
+        </main>
+
+        <nav class="bottom-nav">
+            <a href="/" class="nav-item {% if request.path == '/' %}active{% endif %}">
+                <div class="nav-icon">📊</div>
+                <div class="nav-label">Signals</div>
+            </a>
+            <a href="/settings" class="nav-item {% if request.path == '/settings' %}active{% endif %}">
+                <div class="nav-icon">⚙️</div>
+                <div class="nav-label">Settings</div>
+            </a>
+            <a href="/advanced" class="nav-item {% if request.path == '/advanced' %}active{% endif %}">
+                <div class="nav-icon">🔧</div>
+                <div class="nav-label">Advanced</div>
+            </a>
+        </nav>
+    </div>
+
+    <script>
+        const socket = io();
+        
+        socket.on('connect', function() {
+            console.log('Connected to server');
+        });
+
+        socket.on('status_update', function(data) {
+            updateStatus(data);
+        });
+
+        socket.on('new_signal', function(signal) {
+            console.log('New signal:', signal);
+            if (window.addSignal) {
+                window.addSignal(signal);
+            }
+        });
+
+        function updateStatus(data) {
+            const indicator = document.getElementById('status-indicator');
+            const dot = indicator.querySelector('.status-dot');
+            const text = indicator.querySelector('.status-text');
+            
+            if (data.is_running && data.connection_status === 'connected') {
+                dot.className = 'status-dot status-online';
+                text.textContent = 'Monitoring';
+            } else if (data.connection_status === 'connected') {
+                dot.className = 'status-dot status-idle';
+                text.textContent = 'Connected';
+            } else {
+                dot.className = 'status-dot status-offline';
+                text.textContent = 'Offline';
+            }
+        }
+
+        async function fetchStatus() {
+            try {
+                const response = await fetch('/api/status');
+                const data = await response.json();
+                updateStatus(data);
+            } catch (error) {
+                console.error('Error fetching status:', error);
+            }
+        }
+
+        setInterval(fetchStatus, 5000);
+        fetchStatus();
+    </script>
+
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

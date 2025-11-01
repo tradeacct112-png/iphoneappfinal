@@ -1,0 +1,307 @@
+{% extends "base.html" %}
+
+{% block title %}Advanced Settings - SpikeTrade Mobile{% endblock %}
+
+{% block content %}
+<div class="settings-page">
+    <h2>Advanced Settings</h2>
+    
+    <div class="settings-section">
+        <h3>Indicator Periods (Minutes)</h3>
+        <div class="form-group">
+            <label for="rsi_length_minutes">RSI Length</label>
+            <input type="number" id="rsi_length_minutes" class="form-input" value="36">
+        </div>
+        <div class="form-group">
+            <label for="bb_length_minutes">Bollinger Bands Length</label>
+            <input type="number" id="bb_length_minutes" class="form-input" value="25">
+        </div>
+        <div class="form-group">
+            <label for="mfi_period_minutes">MFI Period</label>
+            <input type="number" id="mfi_period_minutes" class="form-input" value="14">
+        </div>
+        <div class="form-group">
+            <label for="vwap_period_minutes">VWAP Period</label>
+            <input type="number" id="vwap_period_minutes" class="form-input" value="10">
+        </div>
+    </div>
+
+    <div class="settings-section">
+        <h3>ROC Periods (Minutes) - Acceleration Detection</h3>
+        <div class="form-group">
+            <label for="price_roc_period_minutes">Price ROC Period</label>
+            <input type="number" id="price_roc_period_minutes" class="form-input" value="20">
+        </div>
+        <div class="form-group">
+            <label for="rsi_roc_period_minutes">RSI ROC Period</label>
+            <input type="number" id="rsi_roc_period_minutes" class="form-input" value="14">
+        </div>
+        <div class="form-group">
+            <label for="obv_roc_period_minutes">OBV ROC Period</label>
+            <input type="number" id="obv_roc_period_minutes" class="form-input" value="20">
+        </div>
+        <div class="form-group">
+            <label for="mfi_roc_period_minutes">MFI ROC Period</label>
+            <input type="number" id="mfi_roc_period_minutes" class="form-input" value="14">
+        </div>
+        <div class="form-group">
+            <label for="bollinger_pos_roc_period_minutes">Bollinger Position ROC Period</label>
+            <input type="number" id="bollinger_pos_roc_period_minutes" class="form-input" value="60">
+        </div>
+        <div class="form-group">
+            <label for="percent_b_roc_period_minutes">Percent B ROC Period</label>
+            <input type="number" id="percent_b_roc_period_minutes" class="form-input" value="5">
+        </div>
+        <div class="form-group">
+            <label for="vwap_roc_period_minutes">VWAP ROC Period</label>
+            <input type="number" id="vwap_roc_period_minutes" class="form-input" value="5">
+        </div>
+        <div class="form-group">
+            <label for="volume_roc_period_minutes">Volume ROC Period</label>
+            <input type="number" id="volume_roc_period_minutes" class="form-input" value="20">
+        </div>
+    </div>
+
+    <div class="settings-section">
+        <h3>Spike Detection Z-Score Thresholds</h3>
+        <div class="form-group">
+            <label for="spike_price_roc_z_threshold">Price ROC Z-Threshold</label>
+            <input type="number" id="spike_price_roc_z_threshold" class="form-input" value="1.0" step="0.1">
+        </div>
+        <div class="form-group">
+            <label for="spike_rsi_roc_z_threshold">RSI ROC Z-Threshold</label>
+            <input type="number" id="spike_rsi_roc_z_threshold" class="form-input" value="0.5" step="0.1">
+        </div>
+        <div class="form-group">
+            <label for="spike_obv_roc_z_threshold">OBV ROC Z-Threshold</label>
+            <input type="number" id="spike_obv_roc_z_threshold" class="form-input" value="0.5" step="0.1">
+        </div>
+        <div class="form-group">
+            <label for="spike_mfi_roc_z_threshold">MFI ROC Z-Threshold</label>
+            <input type="number" id="spike_mfi_roc_z_threshold" class="form-input" value="0.6" step="0.1">
+        </div>
+        <div class="form-group">
+            <label for="spike_bollinger_pos_roc_z_threshold">Bollinger Position ROC Z-Threshold</label>
+            <input type="number" id="spike_bollinger_pos_roc_z_threshold" class="form-input" value="0.5" step="0.1">
+        </div>
+        <div class="form-group">
+            <label for="spike_percent_b_roc_z_threshold">Percent B ROC Z-Threshold</label>
+            <input type="number" id="spike_percent_b_roc_z_threshold" class="form-input" value="0.5" step="0.1">
+        </div>
+        <div class="form-group">
+            <label for="spike_vwap_roc_z_threshold">VWAP ROC Z-Threshold</label>
+            <input type="number" id="spike_vwap_roc_z_threshold" class="form-input" value="0.5" step="0.1">
+        </div>
+        <div class="form-group">
+            <label for="spike_volume_roc_z_threshold">Volume ROC Z-Threshold</label>
+            <input type="number" id="spike_volume_roc_z_threshold" class="form-input" value="0.5" step="0.1">
+        </div>
+    </div>
+
+    <div class="settings-section">
+        <h3>Data Settings</h3>
+        <div class="form-group">
+            <label for="warmup_data_points">Warmup Data Points</label>
+            <input type="number" id="warmup_data_points" class="form-input" value="100">
+        </div>
+        <div class="form-group">
+            <label for="data_points">Total Data Points</label>
+            <input type="number" id="data_points" class="form-input" value="200">
+        </div>
+        <div class="form-group">
+            <label for="timeframe_minutes">Timeframe (Minutes)</label>
+            <input type="number" id="timeframe_minutes" class="form-input" value="1">
+        </div>
+    </div>
+
+    <div class="settings-section">
+        <h3>Spike Detection Toggles</h3>
+        <div class="toggle-group">
+            <label class="toggle-label">
+                <input type="checkbox" id="enable_price_roc_spike" checked>
+                <span class="toggle-slider"></span>
+                <span class="toggle-text">Enable Price ROC Spike</span>
+            </label>
+        </div>
+        <div class="toggle-group">
+            <label class="toggle-label">
+                <input type="checkbox" id="enable_rsi_roc_spike" checked>
+                <span class="toggle-slider"></span>
+                <span class="toggle-text">Enable RSI ROC Spike</span>
+            </label>
+        </div>
+        <div class="toggle-group">
+            <label class="toggle-label">
+                <input type="checkbox" id="enable_obv_roc_spike" checked>
+                <span class="toggle-slider"></span>
+                <span class="toggle-text">Enable OBV ROC Spike</span>
+            </label>
+        </div>
+        <div class="toggle-group">
+            <label class="toggle-label">
+                <input type="checkbox" id="enable_mfi_roc_spike" checked>
+                <span class="toggle-slider"></span>
+                <span class="toggle-text">Enable MFI ROC Spike</span>
+            </label>
+        </div>
+        <div class="toggle-group">
+            <label class="toggle-label">
+                <input type="checkbox" id="enable_percent_b_roc_spike" checked>
+                <span class="toggle-slider"></span>
+                <span class="toggle-text">Enable Percent B ROC Spike</span>
+            </label>
+        </div>
+        <div class="toggle-group">
+            <label class="toggle-label">
+                <input type="checkbox" id="enable_vwap_roc_spike" checked>
+                <span class="toggle-slider"></span>
+                <span class="toggle-text">Enable VWAP ROC Spike</span>
+            </label>
+        </div>
+    </div>
+
+    <div class="button-group">
+        <button class="btn btn-primary btn-block" onclick="saveAdvancedSettings()">Save Advanced Settings</button>
+        <button class="btn btn-secondary btn-block" onclick="resetToDefaults()">Reset to Defaults</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+async function loadAdvancedSettings() {
+    try {
+        const response = await fetch('/api/settings');
+        const settings = await response.json();
+        
+        const fields = [
+            'rsi_length_minutes', 'bb_length_minutes', 'mfi_period_minutes', 'vwap_period_minutes',
+            'price_roc_period_minutes', 'rsi_roc_period_minutes', 'obv_roc_period_minutes',
+            'mfi_roc_period_minutes', 'bollinger_pos_roc_period_minutes', 'percent_b_roc_period_minutes',
+            'vwap_roc_period_minutes', 'volume_roc_period_minutes',
+            'spike_price_roc_z_threshold', 'spike_rsi_roc_z_threshold', 'spike_obv_roc_z_threshold',
+            'spike_mfi_roc_z_threshold', 'spike_bollinger_pos_roc_z_threshold',
+            'spike_percent_b_roc_z_threshold', 'spike_vwap_roc_z_threshold',
+            'spike_volume_roc_z_threshold', 'warmup_data_points', 'data_points', 'timeframe_minutes'
+        ];
+        
+        fields.forEach(field => {
+            const element = document.getElementById(field);
+            if (element && settings[field] !== undefined) {
+                element.value = settings[field];
+            }
+        });
+        
+        const toggles = [
+            'enable_price_roc_spike', 'enable_rsi_roc_spike', 'enable_obv_roc_spike',
+            'enable_mfi_roc_spike', 'enable_percent_b_roc_spike', 'enable_vwap_roc_spike'
+        ];
+        
+        toggles.forEach(toggle => {
+            const element = document.getElementById(toggle);
+            if (element && settings[toggle] !== undefined) {
+                element.checked = settings[toggle];
+            }
+        });
+    } catch (error) {
+        console.error('Error loading advanced settings:', error);
+    }
+}
+
+async function saveAdvancedSettings() {
+    try {
+        const settings = {};
+        
+        const fields = [
+            'rsi_length_minutes', 'bb_length_minutes', 'mfi_period_minutes', 'vwap_period_minutes',
+            'price_roc_period_minutes', 'rsi_roc_period_minutes', 'obv_roc_period_minutes',
+            'mfi_roc_period_minutes', 'bollinger_pos_roc_period_minutes', 'percent_b_roc_period_minutes',
+            'vwap_roc_period_minutes', 'volume_roc_period_minutes',
+            'spike_price_roc_z_threshold', 'spike_rsi_roc_z_threshold', 'spike_obv_roc_z_threshold',
+            'spike_mfi_roc_z_threshold', 'spike_bollinger_pos_roc_z_threshold',
+            'spike_percent_b_roc_z_threshold', 'spike_vwap_roc_z_threshold',
+            'spike_volume_roc_z_threshold', 'warmup_data_points', 'data_points', 'timeframe_minutes'
+        ];
+        
+        fields.forEach(field => {
+            const element = document.getElementById(field);
+            if (element) {
+                settings[field] = parseFloat(element.value);
+            }
+        });
+        
+        const toggles = [
+            'enable_price_roc_spike', 'enable_rsi_roc_spike', 'enable_obv_roc_spike',
+            'enable_mfi_roc_spike', 'enable_percent_b_roc_spike', 'enable_vwap_roc_spike'
+        ];
+        
+        toggles.forEach(toggle => {
+            const element = document.getElementById(toggle);
+            if (element) {
+                settings[toggle] = element.checked;
+            }
+        });
+
+        const response = await fetch('/api/settings', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(settings)
+        });
+
+        const data = await response.json();
+        
+        if (data.status === 'success') {
+            showNotification('Advanced settings saved successfully', 'success');
+        } else {
+            showNotification('Error saving settings', 'error');
+        }
+    } catch (error) {
+        showNotification('Error: ' + error.message, 'error');
+    }
+}
+
+function resetToDefaults() {
+    if (confirm('Are you sure you want to reset all advanced settings to defaults?')) {
+        document.getElementById('rsi_length_minutes').value = 36;
+        document.getElementById('bb_length_minutes').value = 25;
+        document.getElementById('mfi_period_minutes').value = 14;
+        document.getElementById('vwap_period_minutes').value = 10;
+        document.getElementById('price_roc_period_minutes').value = 20;
+        document.getElementById('rsi_roc_period_minutes').value = 14;
+        document.getElementById('obv_roc_period_minutes').value = 20;
+        document.getElementById('mfi_roc_period_minutes').value = 14;
+        document.getElementById('volume_roc_period_minutes').value = 20;
+        document.getElementById('spike_price_roc_z_threshold').value = 1.0;
+        document.getElementById('spike_rsi_roc_z_threshold').value = 0.5;
+        document.getElementById('spike_obv_roc_z_threshold').value = 0.5;
+        document.getElementById('spike_mfi_roc_z_threshold').value = 0.6;
+        document.getElementById('spike_bollinger_pos_roc_z_threshold').value = 0.5;
+        document.getElementById('spike_percent_b_roc_z_threshold').value = 0.5;
+        document.getElementById('spike_vwap_roc_z_threshold').value = 0.5;
+        document.getElementById('spike_volume_roc_z_threshold').value = 0.5;
+        document.getElementById('warmup_data_points').value = 100;
+        document.getElementById('data_points').value = 200;
+        document.getElementById('timeframe_minutes').value = 1;
+        
+        document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = true);
+        
+        showNotification('Settings reset to defaults', 'info');
+    }
+}
+
+function showNotification(message, type = 'info') {
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.textContent = message;
+    document.body.appendChild(notification);
+    
+    setTimeout(() => notification.classList.add('show'), 10);
+    setTimeout(() => {
+        notification.classList.remove('show');
+        setTimeout(() => notification.remove(), 300);
+    }, 3000);
+}
+
+loadAdvancedSettings();
+</script>
+{% endblock %}
